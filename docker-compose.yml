@@ -1,0 +1,88 @@
+# Stockroom's infrastructure. The Python services (store, payments, worker) run on your
+# computer with `make run`; everything they depend on runs here.
+#
+#   postgres-primary  the system of record: products, customers, orders
+#   postgres-replica  a read-only copy, kept up to date by streaming replication
+#   redpanda          a Kafka-compatible message broker; carries order events
+#   toxiproxy         sits between the store and everything it calls, so lessons can
+#                     add delays and cut connections on purpose
+name: stockroom
+
+services:
+  postgres-primary:
+    image: postgres:17.12
+    environment:
+      POSTGRES_USER: stockroom
+      POSTGRES_PASSWORD: stockroom
+      POSTGRES_DB: stockroom
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - wal_keep_size=256MB
+    volumes:
+      - primary-data:/var/lib/postgresql/data
+      - ./infra/primary-init.sh:/docker-entrypoint-initdb.d/10-replication.sh:ro
+    ports:
+      - "15432:5432"  # direct access, for lessons that open two sessions side by side
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "stockroom", "-d", "stockroom"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  postgres-replica:
+    image: postgres:17.12
+    environment:
+      PGPASSWORD: replicator
+    entrypoint: ["bash", "/replica-start.sh"]
+    volumes:
+      - replica-data:/var/lib/postgresql/data
+      - ./infra/replica-start.sh:/replica-start.sh:ro
+    ports:
+      - "15433:5432"  # direct access to the copy
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "stockroom", "-d", "stockroom"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  redpanda:
+    image: redpandadata/redpanda:v26.3.2
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "19092:19092"
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"]
+      interval: 3s
+      timeout: 10s
+      retries: 30
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    command: ["-host=0.0.0.0", "-config=/toxiproxy.json"]
+    volumes:
+      - ./infra/toxiproxy.json:/toxiproxy.json:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets Linux reach the payment service on your computer
+    ports:
+      - "8474:8474"   # Toxiproxy's control API
+      - "6432:6432"   # the store's route to the primary
+      - "6433:6433"   # the store's route to the replica
+      - "7001:7001"   # the store's route to the payment service
+
+volumes:
+  primary-data:
+  replica-data:

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My orders · Stockroom{% endblock %}
+{% block body %}
+<h1>My orders</h1>
+{% if placed %}<div class="notice ok">Thank you! Order #{{ placed }} is placed.</div>{% endif %}
+{% if orders %}
+<table>
+  <tr><th>Order</th><th>Items</th><th>Status</th><th class="num">Total</th><th>Placed (UTC)</th></tr>
+  {% for o in orders %}
+  <tr>
+    <td>#{{ o.order_id }}</td><td>{{ o.summary }}</td><td>{{ o.status.replace('_', ' ') }}</td>
+    <td class="num">{{ o.total_cents | money }}</td><td>{{ o.created_at[:19].replace('T', ' ') }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="lede">You haven't placed any orders yet.</p>
+{% endif %}
+<p class="source">This page read from the {{ source }} database.</p>
+{% endblock %}

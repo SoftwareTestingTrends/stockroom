@@ -1,0 +1,10 @@
+#!/bin/bash
+# Runs once, when the primary's data folder is first created.
+# Creates the user the replica logs in as, and lets it stream the write-ahead log.
+set -euo pipefail
+
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-'SQL'
+    CREATE ROLE replicator WITH REPLICATION LOGIN PASSWORD 'replicator';
+SQL
+
+echo "host replication replicator all scram-sha-256" >> "$PGDATA/pg_hba.conf"

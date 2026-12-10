@@ -1,0 +1,5 @@
+[
+  {"name": "primary", "listen": "0.0.0.0:6432", "upstream": "postgres-primary:5432", "enabled": true},
+  {"name": "replica", "listen": "0.0.0.0:6433", "upstream": "postgres-replica:5432", "enabled": true},
+  {"name": "payments", "listen": "0.0.0.0:7001", "upstream": "host.docker.internal:8001", "enabled": true}
+]

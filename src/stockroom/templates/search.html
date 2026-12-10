@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Search · Stockroom{% endblock %}
+{% block body %}
+<h1>Search</h1>
+<form class="buy" action="/search" method="get" style="margin-bottom: 20px">
+  <input name="q" value="{{ q }}" placeholder="Try parka, wool or maple" style="flex: 1">
+  <button type="submit">Search</button>
+</form>
+{% if q and not results %}<p class="lede">No products match “{{ q }}”.</p>{% endif %}
+<div class="grid">
+  {% for r in results %}
+  <div class="card">
+    <h3><a href="/product/{{ r.sku }}">{{ r.name }}</a></h3>
+    <div class="price">{{ r.price_cents | money }}</div>
+    {% if r.units_left > 0 %}
+    <div class="left">In stock</div>
+    {% else %}
+    <span class="badge soldout">Sold out</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+<p class="source">Results come from the search index, not the orders database.</p>
+{% endblock %}

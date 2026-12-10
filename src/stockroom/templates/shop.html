@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Winter flash sale</h1>
+<p class="lede">Twenty Northern Lights Parkas at the sale price, one per customer. Prices in Canadian dollars.</p>
+<div class="grid">
+  {% for p in products %}
+  <div class="card">
+    {% if p.flash_sale %}<span class="badge">Flash sale</span>{% endif %}
+    <h3><a href="/product/{{ p.sku }}">{{ p.name }}</a></h3>
+    <div class="price">{{ p.price_cents | money }}</div>
+    {% if p.units_left > 0 %}
+    <div class="left">{{ p.units_left }} left</div>
+    {% else %}
+    <span class="badge soldout">Sold out</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
