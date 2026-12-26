@@ -1,0 +1,129 @@
+{# Product drawings, one per SKU. They are plain SVG so the shop needs no image files.
+   Use: {% import "art.html" as art %} then {{ art.tile(sku) }} or {{ art.drawing(sku) }}.
+   A SKU with no drawing gets a plain parcel. The drawings are decorative, so screen
+   readers skip them: the product name is always next to them. #}
+
+{% set tints = {
+  "PARKA-NL": "yellow", "TOQUE-RED": "blue", "MITTS-WOOL": "green", "BOOTS-WP": "yellow",
+  "SYRUP-1L": "red", "MUG-ENAMEL": "green", "PADDLE-CHERRY": "blue", "SOCKS-MERINO": "yellow",
+  "BOTTLE-750": "red", "BLANKET-STRIPE": "blue", "STICK-JR": "green", "SHOVEL-ERGO": "red",
+} %}
+
+{% macro tile(sku) %}
+<div class="tile tint-{{ tints.get(sku, 'blue') }}">{{ drawing(sku) }}</div>
+{% endmacro %}
+
+{# A coat hook for the flash sale: a coat if that parka is still for sale, a bare hook if not. #}
+{% macro hook(has_coat) %}
+<svg viewBox="0 0 32 36" aria-hidden="true">
+  <path d="M16 2v5" stroke="#14213d" stroke-width="3" stroke-linecap="round"/>
+  {% if has_coat %}
+  <path d="M12 7h8l7 5 3 14-5 1-2-7v14H9V20l-2 7-5-1 3-14z" fill="#14213d"/>
+  {% else %}
+  <path d="M16 7c0 5 5 5 5 1" stroke="#14213d" stroke-width="3" stroke-linecap="round" fill="none"/>
+  {% endif %}
+</svg>
+{% endmacro %}
+
+{% macro drawing(sku) %}
+<svg class="art" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+{% if sku == "PARKA-NL" %}
+  <path d="M62 68 36 86 20 154l22 7 20-48z" fill="#1b3a6b"/>
+  <path d="m138 68 26 18 16 68-22 7-20-48z" fill="#1b3a6b"/>
+  <path d="m19 148 25 8-3 12-25-8zM181 148l-25 8 3 12 25-8z" fill="#14213d"/>
+  <path d="M62 66h76l8 118q-46 8-92 0z" fill="#24508f"/>
+  <path d="M59 112q22-18 42-4t40-6l2 22q-22 12-42-2t-43 8z" fill="#3fae86"/>
+  <path d="M58 130q22-14 42 0t43-4l1 10q-24 10-44-2t-43 8z" fill="#a5dcb4"/>
+  <path d="M100 70v117" stroke="#14213d" stroke-width="4"/>
+  <path d="M66 154h22M112 154h22" stroke="#14213d" stroke-width="5"/>
+  <path d="M100 8c-30 0-42 24-38 52 8 18 68 18 76 0 4-28-8-52-38-52z" fill="#f6efe2"/>
+  <path d="M100 20c-21 0-29 18-26 38 8 12 44 12 52 0 3-20-5-38-26-38z" fill="#14213d"/>
+  <path d="M90 66v22M110 66v22" stroke="#f6efe2" stroke-width="3"/>
+{% elif sku == "TOQUE-RED" %}
+  <circle cx="100" cy="38" r="22" fill="#f3f6fb"/>
+  <path d="M36 134c0-54 26-82 64-82s64 28 64 82z" fill="#cf2a3c"/>
+  <path d="M68 130c0-34 8-58 20-72M100 130V56M132 130c0-34-8-58-20-72" stroke="#98182a" stroke-width="4"/>
+  <rect x="28" y="124" width="144" height="42" rx="14" fill="#b01f32"/>
+  <path d="M48 132v26M66 132v26M84 132v26M102 132v26M120 132v26M138 132v26M154 132v26" stroke="#861425" stroke-width="4"/>
+{% elif sku == "MITTS-WOOL" %}
+  <g>
+    <path d="M42 140 34 74c-3-40 46-46 52-8l4 24 10-10c12-10 24 4 16 16l-26 44z" fill="#b8733a" transform="rotate(-8 70 100)"/>
+    <path d="M52 74c4-14 16-16 22-4" stroke="#8a4f22" stroke-width="4"/>
+    <rect x="42" y="136" width="58" height="28" rx="12" fill="#f6efe2" transform="rotate(-8 70 150)"/>
+  </g>
+  <g transform="translate(200 14) scale(-1 1)">
+    <path d="M42 140 34 74c-3-40 46-46 52-8l4 24 10-10c12-10 24 4 16 16l-26 44z" fill="#9c5c2b" transform="rotate(-8 70 100)"/>
+    <path d="M52 74c4-14 16-16 22-4" stroke="#743f18" stroke-width="4"/>
+    <rect x="42" y="136" width="58" height="28" rx="12" fill="#fffaf0" transform="rotate(-8 70 150)"/>
+  </g>
+{% elif sku == "BOOTS-WP" %}
+  <path d="M62 34h62v74q6 14 34 20 18 5 18 26H62z" fill="#24508f"/>
+  <path d="M62 118h40q14 0 22 8 10 8 34 10 18 6 18 22H62z" fill="#14213d"/>
+  <path d="M56 156h122v10q0 8-8 8H64q-8 0-8-8z" fill="#8a4f22"/>
+  <path d="M72 174v6M92 174v6M112 174v6M132 174v6M152 174v6" stroke="#8a4f22" stroke-width="9"/>
+  <rect x="54" y="22" width="78" height="24" rx="12" fill="#f6efe2"/>
+  <path d="m92 62 30 8M92 78l30 8M94 94l30 8" stroke="#f4b933" stroke-width="5"/>
+{% elif sku == "SYRUP-1L" %}
+  <path d="M84 38h32v26c0 12 26 18 26 44v62q0 12-12 12H70q-12 0-12-12v-62c0-26 26-32 26-44z" fill="#a4501a"/>
+  <path d="M70 112c0-16 14-20 20-30" stroke="#d98a45" stroke-width="6"/>
+  <rect x="80" y="18" width="40" height="24" rx="6" fill="#14213d"/>
+  <path d="M118 62c20-8 34 10 18 26" stroke="#a4501a" stroke-width="8"/>
+  <rect x="58" y="116" width="84" height="46" fill="#f6efe2"/>
+  <path d="M100 122c10 12 15 18 15 24a15 11 0 0 1-30 0c0-6 5-12 15-24z" fill="#cf2a3c"/>
+{% elif sku == "MUG-ENAMEL" %}
+  <path d="M136 82h16q22 0 22 27t-22 27h-16" stroke="#fff" stroke-width="13"/>
+  <path d="M40 58h100v96q0 18-18 18H58q-18 0-18-18z" fill="#fff"/>
+  <path d="M40 58h20v114h-2q-18 0-18-18z" fill="#dfe7f1"/>
+  <path d="M38 58h104" stroke="#1b3a6b" stroke-width="11"/>
+  <path d="m72 146 22-38 12 18 8-10 18 30z" fill="#1f6b4f"/>
+  <path d="M74 40q-8-9 0-18M100 40q-8-9 0-18" stroke="#fff" stroke-width="5"/>
+{% elif sku == "PADDLE-CHERRY" %}
+  <g transform="rotate(38 100 100)">
+    <path d="M100 18v90" stroke="#8c3b22" stroke-width="10"/>
+    <path d="M86 8h28q4 12-8 18H94Q82 20 86 8z" fill="#8c3b22"/>
+    <path d="M95 92h10c4 14 20 22 20 52 0 28-10 46-25 46s-25-18-25-46c0-30 16-38 20-52z" fill="#a94b2c"/>
+    <path d="M100 100v84" stroke="#d17b55" stroke-width="4"/>
+    <path d="M76 158h48q-2 10-5 16H81q-3-6-5-16z" fill="#f4b933"/>
+  </g>
+{% elif sku == "SOCKS-MERINO" %}
+  {% for x, y, wool, trim in [(38, -6, "#1f6b4f", "#134a36"), (0, 8, "#2f7f61", "#1b5a43")] %}
+  <g transform="translate({{ x }} {{ y }})">
+    <path d="M58 26h44v78q0 10 9 17l22 17c18 16 0 42-22 34l-42-24q-13-8-12-24z" fill="{{ wool }}"/>
+    <path d="M117 126 133 138c18 16 0 42-22 34l-9-5z" fill="#f4b933"/>
+    <rect x="54" y="20" width="52" height="24" rx="8" fill="#f6efe2"/>
+    <path d="M58 60h44M58 74h44" stroke="{{ trim }}" stroke-width="6" stroke-linecap="butt"/>
+  </g>
+  {% endfor %}
+{% elif sku == "BOTTLE-750" %}
+  <path d="M78 30q0-16 22-16t22 16" stroke="#14213d" stroke-width="7"/>
+  <rect x="76" y="28" width="48" height="24" rx="6" fill="#14213d"/>
+  <path d="M80 52h40q16 10 16 30v90q0 14-14 14H78q-14 0-14-14V82q0-20 16-30z" fill="#1f6b4f"/>
+  <path d="M80 86v82" stroke="#5aa485" stroke-width="7"/>
+  <path d="M64 124h72v20H64z" fill="#f4b933"/>
+{% elif sku == "BLANKET-STRIPE" %}
+  <path d="M30 48q0-14 14-14h112q14 0 14 14v112H30z" fill="#fbf6ea"/>
+  <path d="M30 62h140v14H30z" fill="#1f6b4f"/>
+  <path d="M30 84h140v14H30z" fill="#cf2a3c"/>
+  <path d="M30 106h140v14H30z" fill="#f4b933"/>
+  <path d="M30 128h140v14H30z" fill="#2c3f86"/>
+  <path d="M100 34h56q14 0 14 14v112h-70z" fill="#14213d" opacity=".09"/>
+  <path d="M36 162v12M52 162v12M68 162v12M84 162v12M100 162v12M116 162v12M132 162v12M148 162v12M164 162v12" stroke="#fbf6ea" stroke-width="5"/>
+{% elif sku == "STICK-JR" %}
+  <path d="M154 18 84 148" stroke="#d9a35c" stroke-width="13"/>
+  <path d="m154 18-16 30" stroke="#14213d" stroke-width="15"/>
+  <path d="M91 140 82 156q-4 6-12 6H28q-8 0-8 8t8 8h50q14 0 20-10l10-18z" fill="#d9a35c"/>
+  <path d="M34 162h26v16H34z" fill="#14213d"/>
+  <path d="M124 164v8c0 12 48 12 48 0v-8z" fill="#14213d"/>
+  <ellipse cx="148" cy="164" rx="24" ry="8" fill="#33446b"/>
+{% elif sku == "SHOVEL-ERGO" %}
+  <path d="M150 26 128 66q-6 12-18 18L86 112" stroke="#d9a35c" stroke-width="10"/>
+  <path d="m136 18 28 16" stroke="#14213d" stroke-width="12"/>
+  <path d="m62 88 52 44-32 40q-6 8-14 2l-46-38q-8-6-2-14z" fill="#24508f"/>
+  <path d="m72 108-30 36M90 124l-30 36" stroke="#14315c" stroke-width="5"/>
+  <path d="M112 182q6-24 26-20 10-16 26-4 20-2 22 24z" fill="#fff"/>
+{% else %}
+  <path d="m100 34 66 30v74l-66 30-66-30V64z" fill="#d9a35c"/>
+  <path d="m34 64 66 30 66-30M100 94v74" stroke="#8a4f22" stroke-width="5"/>
+{% endif %}
+</svg>
+{% endmacro %}

@@ -1,22 +1,26 @@
 {% extends "base.html" %}
+{% import "art.html" as art %}
 {% block title %}{{ product.name }} · Stockroom{% endblock %}
 {% block body %}
-{% if error %}<div class="notice bad">{{ error }}</div>{% endif %}
-<div class="card" style="max-width: 640px">
-  {% if product.flash_sale %}<span class="badge">Flash sale · limit {{ product.per_customer_limit }} per customer</span>{% endif %}
-  <h1>{{ product.name }}</h1>
-  <p>{{ product.description }}</p>
-  <div class="price">{{ product.price_cents | money }}</div>
-  {% if product.units_left > 0 %}
-  <div class="left">{{ product.units_left }} left</div>
-  {% else %}
-  <span class="badge soldout">Sold out</span>
-  {% endif %}
-  <form class="buy" action="/buy" method="post">
-    <input type="hidden" name="sku" value="{{ product.sku }}">
-    <label for="qty">Quantity</label>
-    <input id="qty" name="quantity" type="number" min="1" value="1" style="width: 80px">
-    <button type="submit">Buy now</button>
-  </form>
+{% if error %}<div class="notice bad" role="alert">{{ error }}</div>{% endif %}
+<div class="product">
+  {{ art.tile(product.sku) }}
+  <div>
+    {% if product.flash_sale %}<span class="badge">Flash sale, limit {{ product.per_customer_limit }} per customer</span>{% endif %}
+    <h1>{{ product.name }}</h1>
+    <p>{{ product.description }}</p>
+    <div class="price">{{ product.price_cents | money }}</div>
+    {% if product.units_left > 0 %}
+    <div class="left">{{ product.units_left }} left</div>
+    {% else %}
+    <span class="badge soldout">Sold out</span>
+    {% endif %}
+    <form class="buy" action="/buy" method="post">
+      <input type="hidden" name="sku" value="{{ product.sku }}">
+      <label for="qty">Quantity</label>
+      <input id="qty" name="quantity" type="number" min="1" value="1">
+      <button type="submit">Buy now</button>
+    </form>
+  </div>
 </div>
 {% endblock %}

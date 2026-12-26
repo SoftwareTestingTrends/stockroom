@@ -4,19 +4,20 @@
 <h1>Sales dashboard</h1>
 <p class="lede">The dashboard counts sales from order events. The orders table is the system of record.</p>
 {% set differ = ledger.orders != orders_table.orders or ledger.revenue_cents != orders_table.revenue_cents %}
-<div class="two" style="margin-bottom: 24px">
-  <div class="card {{ 'mismatch' if differ }}">
+<div class="compare {{ 'mismatch' if differ }}">
+  <div>
     <div class="left">Dashboard (from events)</div>
-    <div class="big">{{ ledger.revenue_cents | money }}</div>
-    <div>{{ ledger.orders }} order{{ 's' if ledger.orders != 1 }} · {{ ledger.units }} unit{{ 's' if ledger.units != 1 }}</div>
+    <div class="total">{{ ledger.revenue_cents | money }}</div>
+    <div>{{ ledger.orders }} order{{ 's' if ledger.orders != 1 }}, {{ ledger.units }} unit{{ 's' if ledger.units != 1 }}</div>
   </div>
-  <div class="card {{ 'mismatch' if differ }}">
+  <div>
     <div class="left">Orders table (paid orders)</div>
-    <div class="big">{{ orders_table.revenue_cents | money }}</div>
-    <div>{{ orders_table.orders }} order{{ 's' if orders_table.orders != 1 }} · {{ orders_table.units }} unit{{ 's' if orders_table.units != 1 }}</div>
+    <div class="total">{{ orders_table.revenue_cents | money }}</div>
+    <div>{{ orders_table.orders }} order{{ 's' if orders_table.orders != 1 }}, {{ orders_table.units }} unit{{ 's' if orders_table.units != 1 }}</div>
   </div>
 </div>
-{% if differ %}<div class="notice bad">The dashboard and the orders table disagree.</div>{% endif %}
+{% if differ %}<div class="notice bad" role="alert">The dashboard and the orders table disagree.</div>{% endif %}
+<div class="table">
 <table>
   <tr><th>Product</th><th class="num">Units</th><th class="num">Revenue</th></tr>
   {% for p in ledger.by_product %}
@@ -25,4 +26,5 @@
   <tr><td colspan="3">No sales yet.</td></tr>
   {% endfor %}
 </table>
+</div>
 {% endblock %}

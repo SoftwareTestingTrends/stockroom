@@ -1,11 +1,28 @@
 {% extends "base.html" %}
+{% import "art.html" as art %}
 {% block body %}
-<h1>Winter flash sale</h1>
-<p class="lede">Twenty Northern Lights Parkas at the sale price, one per customer. Prices in Canadian dollars.</p>
+{# One coat hook per parka in the sale. Keep in step with FLASH_SALES in catalogue.py. #}
+{% set sale_size = 20 %}
+{% for p in products if p.flash_sale %}
+<section class="sale">
+  <div>
+    <h1>Winter flash sale</h1>
+    <p class="lede">Twenty Northern Lights Parkas at the sale price, one per customer. Prices in Canadian dollars.</p>
+    <div class="price">{{ p.price_cents | money }}</div>
+    <div class="hooks">
+      {% for n in range(sale_size) %}{{ art.hook(n < p.units_left) }}{% endfor %}
+    </div>
+    <p class="stock-line">{% if p.units_left > 0 %}{{ p.units_left }} left{% else %}Sold out{% endif %}</p>
+    <a class="button" href="/product/{{ p.sku }}">See the {{ p.name }}</a>
+  </div>
+  {{ art.drawing(p.sku) }}
+</section>
+{% endfor %}
+<h2>More for the cold months</h2>
 <div class="grid">
-  {% for p in products %}
-  <div class="card">
-    {% if p.flash_sale %}<span class="badge">Flash sale</span>{% endif %}
+  {% for p in products if not p.flash_sale %}
+  <div class="item">
+    {{ art.tile(p.sku) }}
     <h3><a href="/product/{{ p.sku }}">{{ p.name }}</a></h3>
     <div class="price">{{ p.price_cents | money }}</div>
     {% if p.units_left > 0 %}
