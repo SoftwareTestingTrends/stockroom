@@ -119,7 +119,7 @@ def cmd_seed(settings: Settings, _args) -> None:
     from .db import seed
     from .derived import SalesLedger
     from .events import delete_consumer_groups, reset_topic
-    from .worker import GROUPS
+    from .worker import GROUPS, mark_seeded
 
     reset_topic(settings.kafka_bootstrap)
     delete_consumer_groups(settings.kafka_bootstrap, list(GROUPS.values()))
@@ -127,6 +127,7 @@ def cmd_seed(settings: Settings, _args) -> None:
     reindexed = _reindex(settings)
     SalesLedger(settings.data_path / "analytics.db").clear()
     _clear_payments(settings)
+    mark_seeded(settings.data_path)  # tells a running worker to start again on the new topic
     print(
         f"Seeded {counts['products']} products, {counts['flash_sales']} flash sale and"
         f" {counts['customers']} customers. Search index rebuilt ({reindexed} products)."

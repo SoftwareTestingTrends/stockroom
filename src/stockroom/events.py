@@ -11,7 +11,7 @@ import logging
 import time
 from typing import Any
 
-from confluent_kafka import Consumer, KafkaException, Producer
+from confluent_kafka import OFFSET_BEGINNING, Consumer, KafkaException, Producer
 from confluent_kafka.admin import AdminClient, NewTopic
 
 TOPIC = "orders"
@@ -50,7 +50,13 @@ class EventPublisher:
         return bool(delivered) and delivered[0]
 
 
-def make_consumer(bootstrap: str, group: str) -> Consumer:
+def make_consumer(bootstrap: str, group: str, from_beginning: bool = False) -> Consumer:
+    """A consumer in `group` for the orders topic.
+
+    With from_beginning, its first assignment starts at the first event of every partition,
+    whatever the group last committed. The worker uses that after a reseed, when the topic
+    was deleted and created again and the old positions point past the new events.
+    """
     consumer = Consumer(
         {
             "bootstrap.servers": bootstrap,
@@ -59,7 +65,22 @@ def make_consumer(bootstrap: str, group: str) -> Consumer:
             "enable.auto.commit": True,
         }
     )
-    consumer.subscribe([TOPIC])
+    if not from_beginning:
+        consumer.subscribe([TOPIC])
+        return consumer
+
+    first = [True]
+
+    def on_assign(c: Consumer, partitions) -> None:
+        # Only the first time: a later rebalance (a broker restart, say) must carry on from
+        # the committed offsets, or every event would be counted again.
+        if first[0]:
+            first[0] = False
+            for p in partitions:
+                p.offset = OFFSET_BEGINNING
+        c.assign(partitions)
+
+    consumer.subscribe([TOPIC], on_assign=on_assign)
     return consumer
 
 

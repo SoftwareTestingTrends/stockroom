@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import uuid
+from pathlib import Path
 
 from .checkout import now_iso
 from .config import Settings
@@ -19,6 +21,24 @@ from .events import make_consumer
 log = logging.getLogger("stockroom.worker")
 
 GROUPS = {"search": "search-index", "analytics": "sales-dashboard"}
+
+# `stockroom seed` deletes and recreates the orders topic. A worker that keeps running
+# through that would carry on from its old positions, which point past the new events, and
+# miss the first orders of the new sale. So seed writes a fresh id to this file, and a running
+# consumer that sees the id change starts again from the first event of the new topic.
+SEED_ID_FILE = "seed-id"
+
+
+def mark_seeded(data: Path) -> None:
+    data.mkdir(parents=True, exist_ok=True)
+    (data / SEED_ID_FILE).write_text(uuid.uuid4().hex)
+
+
+def seed_id(data: Path) -> str:
+    try:
+        return (data / SEED_ID_FILE).read_text()
+    except FileNotFoundError:
+        return ""
 
 
 def handle_search(index: SearchIndex, event: dict) -> None:
@@ -30,7 +50,7 @@ def handle_analytics(ledger: SalesLedger, event: dict) -> None:
     ledger.record(event, received_at=now_iso())
 
 
-def consume(settings: Settings, role: str, stop: threading.Event) -> None:
+def consume(settings: Settings, role: str, stop: threading.Event, group: str | None = None) -> None:
     data = settings.data_path
     if role == "search":
         index = SearchIndex(data / "search.db")
@@ -43,11 +63,22 @@ def consume(settings: Settings, role: str, stop: threading.Event) -> None:
         def handle(event: dict) -> None:
             handle_analytics(ledger, event)
 
-    consumer = make_consumer(settings.kafka_bootstrap, GROUPS[role])
-    log.info("%s consumer started (group %s)", role, GROUPS[role])
+    group = group or GROUPS[role]
+    seen = seed_id(data)
+    consumer = make_consumer(settings.kafka_bootstrap, group)
+    log.info("%s consumer started (group %s)", role, group)
     try:
         while not stop.is_set():
             msg = consumer.poll(0.5)
+            if seed_id(data) != seen:
+                # Reseeded: drop whatever this poll returned, and read the new topic from its start.
+                seen = seed_id(data)
+                consumer.close()
+                consumer = make_consumer(settings.kafka_bootstrap, group, from_beginning=True)
+                log.info(
+                    "%s consumer: store was reseeded, reading the new events from the start", role
+                )
+                continue
             if msg is None:
                 continue
             if msg.error():
